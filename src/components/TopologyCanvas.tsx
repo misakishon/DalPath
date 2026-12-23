@@ -376,7 +376,7 @@ export function TopologyCanvas({
             </h2>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#047857]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-live-dot" />
-              {hasLiveEvents ? 'Live' : 'Demo Stream'}
+              {hasLiveEvents ? 'Live' : isDemoMode ? 'Demo Stream' : 'Awaiting Live'}
             </span>
           </div>
           <p className="mt-0.5 text-[11px] text-[#4A6587]">

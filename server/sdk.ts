@@ -1,6 +1,6 @@
 export function buildClientSdkScript(defaultEndpointOrigin: string): string {
   return `/*!
- * User Flow Analytics SDK v1.0.0
+ * Thundowl SDK v1.0.0
  * Privacy-first page-view & SPA route collector.
  * Strictly collects normalized paths and anonymous first-party session IDs.
  * NEVER reads passwords, form inputs, payment fields, message bodies, or keystrokes.
@@ -17,7 +17,7 @@ export function buildClientSdkScript(defaultEndpointOrigin: string): string {
   var endpoint = scriptEl.getAttribute('data-endpoint') || '${defaultEndpointOrigin}/api/v1/collect';
 
   if (!siteId || !integrationKey) {
-    console.warn('[UserFlowAnalytics] Missing data-site-id or data-key attributes.');
+    console.warn('[Thundowl] Missing data-site-id or data-key attributes.');
     return;
   }
 
@@ -93,7 +93,10 @@ export function buildClientSdkScript(defaultEndpointOrigin: string): string {
       }
       fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true'
+        },
         body: body,
         keepalive: true,
         mode: 'cors'
@@ -104,31 +107,35 @@ export function buildClientSdkScript(defaultEndpointOrigin: string): string {
   // Initial page load
   send('Session Start');
 
-  // Detect SPA route changes via History API
+  // Detect SPA route changes via History API (slight defer lets frameworks like Inertia/React update document.title)
   var origPush = history.pushState;
   var origReplace = history.replaceState;
+  function scheduleSpaCheck() {
+    var nextPath = normalizePath(window.location.pathname);
+    if (nextPath !== lastPath) {
+      setTimeout(function () {
+        var settledPath = normalizePath(window.location.pathname);
+        if (settledPath !== lastPath) send('SPA Navigation', settledPath);
+      }, 60);
+    }
+  }
   history.pushState = function () {
     var ret = origPush.apply(this, arguments);
-    var nextPath = normalizePath(window.location.pathname);
-    if (nextPath !== lastPath) send('SPA Navigation', nextPath);
+    scheduleSpaCheck();
     return ret;
   };
   history.replaceState = function () {
     var ret = origReplace.apply(this, arguments);
-    var nextPath = normalizePath(window.location.pathname);
-    if (nextPath !== lastPath) send('SPA Navigation', nextPath);
+    scheduleSpaCheck();
     return ret;
   };
-  window.addEventListener('popstate', function () {
-    var nextPath = normalizePath(window.location.pathname);
-    if (nextPath !== lastPath) send('SPA Navigation', nextPath);
-  });
+  window.addEventListener('popstate', scheduleSpaCheck);
   window.addEventListener('pagehide', function () {
     send('Session End');
   });
 
   // Safe metadata-only API (never accepts passwords or form field values)
-  window.UserFlowAnalytics = {
+  window.Thundowl = {
     getSessionId: function () { return sessionId; },
     trackPageView: function (path) { send('Page View', path); },
     trackAuthMetadata: function (outcome) {
@@ -137,6 +144,7 @@ export function buildClientSdkScript(defaultEndpointOrigin: string): string {
       });
     }
   };
+  window.UserFlowAnalytics = window.Thundowl;
 })(window, document);
 `;
 }
@@ -179,7 +187,7 @@ export function buildDemoClientHtml(params: {
     <div class="card">
       <h2 style="margin: 0 0 6px;">Test Real-Time SPA Navigation & Dynamic Page Discovery</h2>
       <p style="margin: 0; font-size: 14px; color: #3A547A;">
-        Clicking these routes updates the browser URL via <code>history.pushState</code> (with query strings and hashes stripped automatically by the SDK) and streams real <strong>Live</strong> events to User Flow Analytics.
+        Clicking these routes updates the browser URL via <code>history.pushState</code> (with query strings and hashes stripped automatically by the SDK) and streams real <strong>Live</strong> events to Thundowl.
       </p>
       <div class="nav-grid">
         <button onclick="go('/?utm_source=demo#hero', 'Home')">Home (/?utm_source=demo#hero)</button>
@@ -216,9 +224,9 @@ export function buildDemoClientHtml(params: {
       el.innerHTML = '<div>[' + new Date().toLocaleTimeString() + '] ' + msg + '</div>' + el.innerHTML;
     }
     window.addEventListener('load', function () {
-      if (window.UserFlowAnalytics) {
-        document.getElementById('sid').textContent = 'Anonymous Session: ' + window.UserFlowAnalytics.getSessionId();
-        addLog('Session started: ' + window.UserFlowAnalytics.getSessionId());
+      if (window.Thundowl) {
+        document.getElementById('sid').textContent = 'Anonymous Session: ' + window.Thundowl.getSessionId();
+        addLog('Session started: ' + window.Thundowl.getSessionId());
       }
     });
     function go(url, title) {
@@ -227,8 +235,8 @@ export function buildDemoClientHtml(params: {
       addLog('SPA Navigation pushed: ' + url + ' (query/hash normalized)');
     }
     function sendAuth(outcome) {
-      if (window.UserFlowAnalytics) {
-        window.UserFlowAnalytics.trackAuthMetadata(outcome);
+      if (window.Thundowl) {
+        window.Thundowl.trackAuthMetadata(outcome);
         addLog('Auth metadata sent (' + outcome + ') — credentials redacted');
       }
     }

@@ -38,6 +38,13 @@ seedDatabaseIfEmpty();
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
 
+// Allow local testing from an HTTPS site (e.g. https://seanpatrick.kesug.com -> http://localhost:4000)
+app.use((req, res, next) => {
+  if (req.headers['access-control-request-private-network']) {
+    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  }
+  next();
+});
 app.use(cors({ origin: true, credentials: false }));
 app.use(express.json({ limit: '64kb' }));
 
@@ -59,7 +66,7 @@ function broadcastToSite(siteId: string, payload: unknown) {
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'user-flow-analytics', timestamp: new Date().toISOString() });
+  res.json({ ok: true, service: 'thundowl', timestamp: new Date().toISOString() });
 });
 
 // Serve lightweight browser SDK
@@ -592,5 +599,5 @@ if (fs.existsSync(distDir)) {
 startDemoSimulator(broadcastToSite);
 
 app.listen(PORT, () => {
-  console.log(`[UserFlowAnalytics] API & SSE server listening on http://localhost:${PORT}`);
+  console.log(`[Thundowl] API & SSE server listening on http://localhost:${PORT}`);
 });

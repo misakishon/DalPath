@@ -131,7 +131,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 </svg>
               </div>
               <span className="text-sm font-extrabold tracking-wide text-[#0F294D] sm:text-[15px]">
-                USER FLOW ANALYTICS
+                THUNDOWL
               </span>
             </NavLink>
 

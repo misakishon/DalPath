@@ -258,7 +258,13 @@ export function upsertDiscoveredPage(siteId: string, rawPath: string, title?: st
     return { id: existing.id, path: norm, label: existing.label, isNew: false };
   }
 
-  const label = title?.trim() || deriveDefaultPageLabel(norm);
+  const trimmedTitle = title?.trim() || '';
+  const useTitle =
+    trimmedTitle.length > 0 &&
+    trimmedTitle.length <= 24 &&
+    !/[|—–]/.test(trimmedTitle) &&
+    !trimmedTitle.includes(' - ');
+  const label = useTitle ? trimmedTitle : deriveDefaultPageLabel(norm);
   const result = db
     .prepare(`
       INSERT INTO site_pages (site_id, path, label, page_group, is_hidden, views_count, first_seen_at, last_seen_at)

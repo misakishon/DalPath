@@ -1,4 +1,4 @@
-# User Flow Analytics
+# Thundowl
 
 A real-time, privacy-first web analytics and security telemetry workspace built with **React + TypeScript + Vite + Tailwind CSS** on the frontend and **Node.js + Express + Server-Sent Events (SSE) + SQLite (`node:sqlite`)** on the backend.
 

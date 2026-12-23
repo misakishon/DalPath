@@ -23,7 +23,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error) {
-    console.error('[UserFlowAnalytics] Caught UI error:', error);
+    console.error('[Thundowl] Caught UI error:', error);
   }
 
   render() {

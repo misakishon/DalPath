@@ -151,7 +151,7 @@ export function SitePageTree({
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-bold text-[#047857]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                  {site?.liveEventCount ? 'Live' : 'Demo'}
+                  {site?.liveEventCount ? 'Live' : site?.demoMode ? 'Demo' : 'Waiting'}
                 </span>
               )}
             </div>
